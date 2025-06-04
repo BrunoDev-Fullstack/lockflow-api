@@ -1,0 +1,15 @@
+# Java e Maven
+target/
+*.log
+*.class
+*.jar
+*.war
+*.iml
+.idea/
+*.db
+.DS_Store
+
+# Arquivos temporários
+*.tmp
+*.swp
+*.bak

@@ -1,0 +1,38 @@
+# Verifica se está rodando como administrador
+if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(`
+    [Security.Principal.WindowsBuiltInRole] "Administrator"))
+{
+    Write-Error "Execute este script como Administrador."
+    exit
+}
+
+# Instala Chocolatey (se não existir)
+if (-not (Get-Command choco -ErrorAction SilentlyContinue)) {
+    Write-Host "Instalando Chocolatey..."
+    Set-ExecutionPolicy Bypass -Scope Process -Force
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
+    Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
+}
+
+# Instala Java JDK 17, Maven, Git, MySQL
+choco install -y openjdk17 maven git mysql
+
+# Variáveis do projeto
+$repoUrl = "https://github.com/seu-usuario/borurio-kaipiao.git"
+$pastaProjeto = "$env:USERPROFILE\Desktop\borurio-kaipiao"
+
+# Clona o projeto
+if (-not (Test-Path $pastaProjeto)) {
+    git clone $repoUrl $pastaProjeto
+}
+
+# Cria banco de dados no MySQL
+Write-Host "Configurando banco de dados MySQL..."
+$mysqlRootPwd = "root"  # ajuste se necessário
+$createDbCmd = "CREATE DATABASE IF NOT EXISTS borurio_nfe CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p$mysqlRootPwd -e "$createDbCmd"
+
+# Entra no diretório e roda o projeto
+cd "$pastaProjeto"
+mvn clean install -U
+mvn spring-boot:run -pl vboot-web
