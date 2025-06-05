@@ -9,6 +9,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -20,6 +21,10 @@ import java.net.UnknownHostException;
 // Marca a classe principal do Spring Boot
 // Marks this as the main Spring Boot application class
 @SpringBootApplication
+
+// Ativa o suporte a repositórios JPA no pacote informado
+// Enables JPA repository scanning in the specified package
+@EnableJpaRepositories(basePackages = "vboot.web.repository")
 
 // Habilita o uso de logs com Lombok
 // Enables logging with Lombok
