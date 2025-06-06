@@ -1,59 +1,70 @@
 package vboot.web.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
-import vboot.web.model.NotaFiscal;
-import vboot.web.service.NotaFiscalService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import vboot.core.nfe.assinatura.AssinadorXmlService;
+import vboot.core.nfe.certificado.CertificadoService;
+import vboot.core.nfe.xml.NFeXmlGenerator;
+import vboot.core.nfe.xml.XmlValidator;
+import vboot.core.common.model.NotaFiscal;
 
-/**
- * Controlador de Nota Fiscal
- * Invoice Controller
- */
 @RestController
 @RequestMapping("/api/notas")
 public class NotaFiscalController {
 
     @Autowired
-    private NotaFiscalService notaFiscalService;
+    private CertificadoService certificadoService;
+
+    @Autowired
+    private AssinadorXmlService assinadorXmlService;
+
+    @Autowired
+    private NFeXmlGenerator nfeXmlGenerator;
 
     /**
-     * Recebe os dados da nota fiscal enviados pelo sistema em formato XML
-     * Receives invoice data sent by the system in XML format
+     * Recebe objeto NotaFiscal, gera, valida e assina o XML
+     * Receives NotaFiscal object, generates, validates and signs XML
      */
     @PostMapping("/emitir")
-    public ResponseEntity<String> emitirNota(@RequestBody String notaXml) {
-        // TODO: Implementar lógica para enviar o XML à SEFAZ do Brasil
-        // TODO: Implement logic to send XML to SEFAZ (Brazilian Tax Authority)
+    public ResponseEntity<String> emitirNota(@RequestBody NotaFiscal nota) {
+        try {
+            // Carrega o certificado digital A1 (.pfx)
+            // Loads A1 digital certificate (.pfx)
+            certificadoService.carregarCertificado("certificados/xgear.pfx", "1234");
 
-        System.out.println("Recebido XML da NF: " + notaXml);
+            // Gera XML da NF-e com base na nota recebida
+            // Generates NF-e XML from received nota
+            String xml = nfeXmlGenerator.gerarXml(nota);
 
-        // TODO: Retornar resposta real (autorizado, rejeitado, etc.)
-        // TODO: Return actual response (authorized, rejected, etc.)
-        return new ResponseEntity<>("✅ Nota recebida e enviada à SEFAZ (simulado)\n✅ Invoice received and sent to SEFAZ (simulated)", HttpStatus.OK);
+            // Valida XML usando o XSD oficial da SEFAZ
+            // Validates XML using official SEFAZ XSD
+            boolean valido = XmlValidator.validarXmlContraXsd(xml);
+            if (!valido) {
+                return ResponseEntity.badRequest().body("❌ XML inválido.");
+            }
+
+            // Assina o XML usando o certificado
+            // Signs XML using the certificate
+            String xmlAssinado = assinadorXmlService.assinarXml(xml);
+
+            // Retorna o XML assinado
+            // Returns the signed XML
+            return ResponseEntity.ok(xmlAssinado);
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                 .body("❌ Erro ao emitir NF-e: " + e.getMessage());
+        }
     }
 
     /**
-     * Consulta o status da nota fiscal a partir da chave de acesso
-     * Checks the invoice status using the access key
+     * Verifica se a API está online
+     * Simple health check for API
      */
-    @GetMapping("/status/{chave}")
-    public ResponseEntity<String> consultarNota(@PathVariable String chave) {
-        // TODO: Consultar status na SEFAZ usando a chave da nota
-        // TODO: Check status in SEFAZ using the invoice access key
-
-        String resposta = "🔍 Status da NF-e com chave " + chave + ": AUTORIZADA (simulado)\n"
-                        + "🔍 Status of NF-e with access key " + chave + ": AUTHORIZED (simulated)";
-        return new ResponseEntity<>(resposta, HttpStatus.OK);
-    }
-
-    /**
-     * Simula o envio de uma nota fiscal como objeto para a SEFAZ
-     * Simulates sending an invoice object to SEFAZ
-     */
-    @PostMapping("/enviar")
-    public String enviarNotaObj(@RequestBody NotaFiscal nota) {
-        return notaFiscalService.enviarParaSefaz(nota);
+    @GetMapping("/ping")
+    public String ping() {
+        return "pong";
     }
 }

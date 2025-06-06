@@ -15,9 +15,76 @@
 
     <!-- Módulo que contém a lógica de negócio central e entidades -->
     <!-- Module that contains core business logic and entities -->
-
     <dependencies>
-        <!-- Dependências específicas podem ser adicionadas aqui -->
-        <!-- Add module-specific dependencies here -->
+
+        <!-- Núcleo do Spring Boot (necessário para @Service funcionar) -->
+        <!-- Spring Boot Core (required for @Service to work) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- Suporte a JAXB para XML (necessário para manipulação XML no Java 11+) -->
+        <!-- JAXB support for XML (required for XML handling in Java 11+) -->
+        <dependency>
+            <groupId>javax.xml.bind</groupId>
+            <artifactId>jaxb-api</artifactId>
+            <version>2.3.1</version>
+        </dependency>
+
+        <!-- Anotações Javax (opcional, mas comum com JAXB) -->
+        <!-- Javax annotations (optional, but commonly used with JAXB) -->
+        <dependency>
+            <groupId>javax.annotation</groupId>
+            <artifactId>javax.annotation-api</artifactId>
+            <version>1.3.2</version>
+        </dependency>
+
+        <!-- Lombok para gerar getters/setters automaticamente -->
+        <!-- Lombok to auto-generate getters/setters -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.18.30</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Biblioteca Spring Web Services para comunicação SOAP 1.2 -->
+        <!-- Spring Web Services library for SOAP 1.2 communication -->
+        <dependency>
+            <groupId>org.springframework.ws</groupId>
+            <artifactId>spring-ws-core</artifactId>
+        </dependency>
+
+        <!-- API Jakarta XML Bind (substitui o javax.xml.bind no Java moderno) -->
+        <!-- Jakarta XML Bind API (replaces javax.xml.bind in modern Java) -->
+        <dependency>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+        </dependency>
+
+        <!-- Runtime do Jakarta JAXB (necessário para execução de bindings) -->
+        <!-- Jakarta JAXB Runtime (needed to execute XML bindings) -->
+        <dependency>
+            <groupId>org.glassfish.jaxb</groupId>
+            <artifactId>jaxb-runtime</artifactId>
+        </dependency>
+
+        <!-- API SOAP (javax.xml.soap) para suporte à SAAJ -->
+        <!-- SOAP API (javax.xml.soap) for SAAJ support -->
+        <dependency>
+            <groupId>jakarta.xml.soap</groupId>
+            <artifactId>jakarta.xml.soap-api</artifactId>
+            <version>1.4.2</version>
+        </dependency>
+
+        <!-- Implementação SAAJ (necessária em tempo de execução) -->
+        <!-- SAAJ implementation (required at runtime) -->
+        <dependency>
+            <groupId>com.sun.xml.messaging.saaj</groupId>
+            <artifactId>saaj-impl</artifactId>
+            <version>1.5.3</version>
+        </dependency>
+
     </dependencies>
 </project>
