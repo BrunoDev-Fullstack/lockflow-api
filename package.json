@@ -2,7 +2,7 @@
   "name": "lockflow-api",
   "version": "1.0.0",
   "description": "LockFlow - API de autenticação invisível com 2FA",
-  "type": "module",                 
+  "type": "module",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -21,6 +21,8 @@
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
     "nanoid": "^5.0.7",
-    "nodemailer": "^6.9.13"
+    "nodemailer": "^6.9.13",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1"
   }
 }

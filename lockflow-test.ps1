@@ -1,37 +1,52 @@
 # ==================================================
-# LockFlow - Script de teste do fluxo completo
-# Pré-auth -> Login -> Challenge (OTP) -> Verify
+# LockFlow - Script de Testes via PowerShell
+# Autor: Bruno / TecGuard
 # ==================================================
 
-# 1. Gerar preauth com visitorId novo (sempre diferente para forçar challenge)
-$body = @{
-    email = "teste@lockflow.com"
-    visitorId = "xyz" + (Get-Random -Maximum 9999)
+$baseUrl = "https://3899e73b46c5.ngrok-free.app"   # <- cole aqui o link do ngrok ativo
+
+Write-Host "=== Teste LockFlow API ===" -ForegroundColor Cyan
+
+# 1. Testar /api/health
+Write-Host "`n[1] Testando /api/health..." -ForegroundColor Yellow
+$health = Invoke-RestMethod "$baseUrl/api/health" -Method GET
+$health | Format-Table
+
+# 2. Pré-autenticação
+Write-Host "`n[2] Testando /api/preauth..." -ForegroundColor Yellow
+$preauth = Invoke-RestMethod "$baseUrl/api/preauth" -Method POST `
+-Body (@{
+    email = "cliente@fiap.com";
+    visitorId = "ps-test-01";
     metrics = @{
-        typing = @{ avgIntervalMs = 150; keyCount = 20 }
-        mouse   = @{ moves = 5 }
-        device  = @{ tz = "America/Sao_Paulo"; mem = 4; cores = 2 }
-    }
-} | ConvertTo-Json -Depth 10
+        typing = @{ avgIntervalMs = 120; keyCount = 5 };
+        mouse  = @{ moves = 10 };
+        device = @{ tz = "America/Sao_Paulo"; mem = 8; cores = 4 }
+    };
+    ua = "PowerShell-Test"
+} | ConvertTo-Json -Depth 5) `
+-ContentType "application/json"
 
-$resp = Invoke-RestMethod -Uri "http://localhost:8088/api/preauth" -Method Post -Body $body -ContentType "application/json"
-Write-Host "Preauth decision:" $resp.decision
-$token = $resp.preauth_token
-$headers = @{ Authorization = "Bearer $token" }
+$preauth | Format-List
 
-# 2. Fazer login
-$body = @{ email = "teste@lockflow.com"; password = "senha123" } | ConvertTo-Json
-$login = Invoke-RestMethod -Uri "http://localhost:8088/api/login" -Method Post -Headers $headers -Body $body -ContentType "application/json"
-Write-Host "Login status:" $login.status
+$token = $preauth.preauth_token
 
-# 3. Se for challenge, iniciar OTP
-if ($login.status -eq "challenge_required") {
-    $start = Invoke-RestMethod -Uri "http://localhost:8088/api/challenge/start" -Method Post -Headers $headers -ContentType "application/json"
-    Write-Host "Challenge iniciado:" ($start | ConvertTo-Json -Depth 10)
+# 3. Se decisão = allow → Login direto
+if ($preauth.decision -eq "allow") {
+    Write-Host "`n[3] Testando /api/login (decisão allow)..." -ForegroundColor Yellow
+    $login = Invoke-RestMethod "$baseUrl/api/login" -Method POST `
+    -Headers @{ Authorization = "Bearer $token" } `
+    -Body (@{ password = "123456" } | ConvertTo-Json) `
+    -ContentType "application/json"
 
-    # 4. Validar OTP (usa debug_code quando ALLOW_DEBUG_CODES=true no .env)
-    $code = $start.debug_code
-    $verifyBody = @{ code = $code } | ConvertTo-Json
-    $verify = Invoke-RestMethod -Uri "http://localhost:8088/api/challenge/verify" -Method Post -Headers $headers -Body $verifyBody -ContentType "application/json"
-    Write-Host "Verify response:" ($verify | ConvertTo-Json -Depth 10)
+    $login | Format-List
 }
+else {
+    # 4. Caso challenge → Iniciar OTP
+    Write-Host "`n[3] Iniciando /api/challenge/start (decisão challenge)..." -ForegroundColor Yellow
+    $challenge = Invoke-RestMethod "$baseUrl/api/challenge/start" -Method POST `
+        -Headers @{
+    
+        }
+    
+    }

@@ -52,7 +52,8 @@ const pendingChallenges = new Map();   // desafios OTP em andamento
 // --------------------------------------------------
 function signPreauth(payload) {
   const jti = nanoid(16); // ID único do token
-  const token = jwt.sign({ ...payload, jti }, JWT_SECRET, { expiresIn: '15m' }); // antes 5m → agora 15m
+  // aumentamos para 60 minutos no LAB
+  const token = jwt.sign({ ...payload, jti }, JWT_SECRET, { expiresIn: '60m' });
   const { exp } = jwt.decode(token);
   preauthTokens.set(jti, { exp: exp * 1000 });
   return token;
@@ -96,7 +97,6 @@ app.post('/api/preauth', (req, res) => {
   const decision = (!isKnown || score >= 50) ? 'challenge' : 'allow';
 
   const preauth_token = signPreauth({ email, visitorId, decision });
-
   res.json({ decision, score, reasons, preauth_token });
 });
 
@@ -125,7 +125,7 @@ app.post('/api/challenge/start', async (req, res) => {
   if (!d) return res.status(401).json({ error: 'pré-auth inválida ou expirada' });
 
   const code = String(Math.floor(100000 + Math.random() * 900000));
-  const exp = Date.now() + 15 * 60_000; // antes 5m → agora 15m
+  const exp = Date.now() + 15 * 60_000; // OTP continua com TTL = 15 minutos
   pendingChallenges.set(d.email, { code, exp });
 
   try {
