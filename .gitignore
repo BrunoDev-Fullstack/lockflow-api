@@ -1,0 +1,46 @@
+# ===========================================
+# LockFlow API - .gitignore
+# ===========================================
+
+# Dependências
+/node_modules
+/package-lock.json
+
+# Ambiente
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+.vscode/
+.idea/
+*.swp
+
+# Builds
+/dist
+/build
+/coverage
+
+# Ngrok
+ngrok.yml
+
+# Arquivos temporários
+*.tmp
+*.temp
+*.bak
+
+# Relatórios de testes
+/junit.xml
+/coverage.lcov
